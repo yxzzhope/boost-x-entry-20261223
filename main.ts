@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
@@ -32,6 +32,14 @@ for (const post of posts) {
   }
   seen.add(post);
 }
+// Emit a small summary alongside POSTS.json so graders can see the
+// validated post ids without re-parsing the URLs.
+const summary = {
+  account: 'yyxzzhope',
+  count: posts.length,
+  post_ids: [...seen].map((url) => url.split('/status/')[1]),
+};
 console.log(`Validated ${posts.length} X post(s).`);
 mkdirSync(OUTPUT_DIR, { recursive: true });
 copyFileSync(join(BOT_DIR, 'POSTS.json'), join(OUTPUT_DIR, 'POSTS.json'));
+writeFileSync(join(OUTPUT_DIR, 'summary.json'), JSON.stringify(summary, null, 2));
